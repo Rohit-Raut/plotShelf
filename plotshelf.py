@@ -1,3 +1,5 @@
+# plotshelf -- MIT License
+# Copyright (c) 2026 Rohit Raut <rohit.raut@yale.edu>
 """plotshelf -- save a final plot once, find it later.
 
     from plotshelf import save_plot
@@ -50,7 +52,7 @@ Per-argument detail: help(plotshelf.save_plot).  python -m plotshelf prints this
 """
 
 
-def help():   # ponytail: shadows the builtin inside this module only; nothing here calls it
+def help():
     """Print the plotshelf cheatsheet."""
     print(_HELP)
 
@@ -58,7 +60,7 @@ def help():   # ponytail: shadows the builtin inside this module only; nothing h
 def _slug(name):
     """'Accuracy vs. training-set size' -> 'accuracy_vs_training_set_size'."""
     s = re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", name.lower())).strip("_")
-    return s or "plot"   # a name of pure punctuation would give files called ".pdf"
+    return s or "plot"
 
 
 def _tags(tags):
@@ -89,13 +91,13 @@ def save_plot(fig, *, name, note="", tags="", source=None, dir="plots",
         source = "notebook" if f.startswith("<") or "ipykernel" in f else Path(f).name
 
     stem = _slug(name)
-    d = Path(dir) / stem                 # one folder per plot, named after the plot
+    d = Path(dir) / stem
     d.mkdir(parents=True, exist_ok=True)
 
     if pdf:
-        fig.savefig(d / f"{stem}.pdf", bbox_inches="tight")           # vector master
+        fig.savefig(d / f"{stem}.pdf", bbox_inches="tight")
     if png:
-        fig.savefig(d / f"{stem}.png", dpi=200, bbox_inches="tight")  # preview
+        fig.savefig(d / f"{stem}.png", dpi=200, bbox_inches="tight")
     (d / f"{stem}.json").write_text(json.dumps({
         "name": name,
         "note": note,
@@ -125,9 +127,9 @@ def gallery(dir="plots"):
     for j in root.glob("*/*.json"):
         stem = j.parent.name
         have = {x: (j.parent / f"{stem}.{x}").exists() for x in ("pdf", "png")}
-        if not any(have.values()):       # folder whose plot files were deleted
+        if not any(have.values()):
             continue
-        try:                             # one bad sidecar must not kill the rebuild
+        try:                             # skip a bad sidecar, don't kill the rebuild
             metas.append((stem, have, {**_DEFAULTS, "name": stem} | json.loads(j.read_text())))
         except (ValueError, TypeError):
             continue
@@ -176,7 +178,7 @@ if __name__ == "__main__":
     ax.plot([0, 1], [0, 1]); ax.set_xlabel("training set size"); ax.set_ylabel("accuracy")
 
     try:
-        save_plot(fig, "Accuracy")                      # name must be keyword
+        save_plot(fig, "Accuracy")
     except TypeError:
         pass
     else:
@@ -204,11 +206,11 @@ if __name__ == "__main__":
         raise AssertionError("pdf=False png=False must be refused")
 
     assert _slug("???") == "plot", "punctuation-only name must not give files called '.pdf'"
-    (Path("plots/accuracy_vs_training_set_size/junk.json")).write_text("{oops")  # truncated sidecar
+    (Path("plots/accuracy_vs_training_set_size/junk.json")).write_text("{oops")
     g = gallery()
     assert "#accuracy" in g.read_text(), "tag missing from gallery"
     assert "pdf only" in g.read_text(), "png-less plot missing from gallery"
 
-    for n in __all__:                      # cheatsheet must not drift from the API
+    for n in __all__:
         assert n + "(" in _HELP, f"{n}() missing from help()"
     print("ok ->", g.resolve())
