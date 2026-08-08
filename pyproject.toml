@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plotshelf"
+version = "1.1.1"
+description = "Save a final matplotlib figure once; find it later in a searchable gallery."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rohit Raut", email = "rohit.raut@yale.edu" }]
+keywords = ["matplotlib", "plots", "figures", "logbook", "research"]
+dependencies = ["matplotlib"]
+
+[project.urls]
+Homepage = "https://github.com/rohitraut/plotshelf"
+
+[tool.setuptools]
+py-modules = ["plotshelf"]
